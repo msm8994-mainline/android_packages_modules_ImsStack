@@ -115,7 +115,7 @@ public class EmergencyStateAgent implements EmergencyStateInterface {
     }
 
     private void notifyEmergencyModeChanged(
-            @TelephonyManager.DomainSelectionEmergencyType int type, boolean entered) {
+            int type, boolean entered) {
         for (EmergencyStateListener l : mListeners) {
             l.onEmergencyModeChanged(type, entered);
         }
@@ -201,21 +201,18 @@ public class EmergencyStateAgent implements EmergencyStateInterface {
 
         public void registerCallbacks() {
             TelephonyManagerProxy tmp = getTelephonyManagerProxy(getSubId());
-            tmp.registerTelephonyCallback(this::post, mDomainSelectionListener);
             tmp.registerTelephonyCallback(this::post, mEmergencyCallbackModeListener);
         }
 
         public void unregisterCallbacks() {
             TelephonyManagerProxy tmp = getTelephonyManagerProxy(getSubId());
-            tmp.unregisterTelephonyCallback(mDomainSelectionListener);
             tmp.unregisterTelephonyCallback(mEmergencyCallbackModeListener);
         }
 
-        private final class DomainSelectionEmergencyModeListener extends TelephonyCallback
-                implements TelephonyCallback.DomainSelectionEmergencyModeListener {
-            @Override
+        /* Android 16 has no domain selection emergency mode callback */
+        private final class DomainSelectionEmergencyModeListener extends TelephonyCallback {
             public void onDomainSelectionEmergencyModeEntered(
-                    @TelephonyManager.DomainSelectionEmergencyType int type,
+                    int type,
                     int slotIndex, int subscriptionId) {
                 if (slotIndex != mSlotId) {
                     return;
@@ -230,9 +227,8 @@ public class EmergencyStateAgent implements EmergencyStateInterface {
                 notifyEmergencyModeChanged(type, true);
             }
 
-            @Override
             public void onDomainSelectionEmergencyModeExited(
-                    @TelephonyManager.DomainSelectionEmergencyType int type,
+                    int type,
                     int slotIndex, int subscriptionId) {
                 if (slotIndex != mSlotId) {
                     return;
